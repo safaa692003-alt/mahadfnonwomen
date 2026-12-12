@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#001838">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="معهد الفنون">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <title>قوائم أسماء الطالبات حسب الأقسام والمراحل | معهد الفنون الجميلة للبنات</title>
+    <link rel="stylesheet" href="fonts.css?v=1.0">
+    <link rel="stylesheet" href="style.css?v=1.0">
+    <link rel="stylesheet" href="institute.css?v=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="activity-tracker.js"></script>
+    <style>
+        body {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            font-family: 'ALAWI-3-8', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .page-header {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a, #0284c7);
+            color: white;
+            padding: 28px 20px;
+            text-align: center;
+            border-bottom: 4px solid #f59e0b;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .page-header h1 {
+            margin: 0 0 8px 0;
+            font-size: 1.85rem;
+        }
+        .page-header p {
+            margin: 0;
+            opacity: 0.92;
+            font-size: 1.05rem;
+        }
+        .nav-actions-bar {
+            background: #ffffff;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-nav-link {
+            text-decoration: none;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+        .btn-nav-primary {
+            background: #0284c7;
+            color: white;
+        }
+        .btn-nav-primary:hover {
+            background: #0369a1;
+        }
+        .btn-nav-secondary {
+            background: #f8fafc;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+        .btn-nav-secondary:hover {
+            background: #e2e8f0;
+        }
+        .btn-nav-success {
+            background: #059669;
+            color: white;
+        }
+        .btn-nav-success:hover {
+            background: #047857;
+        }
+        .btn-nav-amber {
+            background: #d97706;
+            color: white;
+        }
+        .btn-nav-amber:hover {
+            background: #b45309;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 24px auto;
+            padding: 0 20px 50px;
+        }
+
+        /* إحصائيات سريعة */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 18px 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-right: 5px solid #0284c7;
+        }
+        .stat-card.dept-art { border-right-color: #0284c7; }
+        .stat-card.dept-calligraphy { border-right-color: #059669; }
+        .stat-card.dept-theater { border-right-color: #7c3aed; }
+        .stat-card.total-card { border-right-color: #f59e0b; }
+
+        .stat-label {
+            font-size: 0.92rem;
+            color: #64748b;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .stat-badge {
+            background: #f1f5f9;
+            color: #334155;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: bold;
+        }
+
+        /* شريط التصفية والبحث */
+        .filter-bar {
+            background: #ffffff;
+            padding: 18px 20px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .dept-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .dept-tab-btn {
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .dept-tab-btn:hover {
+            background: #e2e8f0;
+        }
+        .dept-tab-btn.active {
+            background: #1e3a8a;
+            color: #ffffff;
+            border-color: #1e3a8a;
+            box-shadow: 0 3px 10px rgba(30, 58, 138, 0.25);
+        }
+
+        .filter-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .filter-select, .search-input {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            font-family: inherit;
+            font-size: 0.92rem;
+            background: #f8fafc;
+            color: #1e293b;
+            outline: none;
+        }
+        .search-input {
+            min-width: 240px;
+        }
+        .filter-select:focus, .search-input:focus {
+            border-color: #0284c7;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+
+        /* أقسام العرض */
+        .department-section {
+            margin-bottom: 36px;
+        }
+        .department-banner {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            color: #ffffff;
+            padding: 16px 22px;
+            border-radius: 14px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+        }
+        .department-banner.art-banner {
+            background: linear-gradient(135deg, #0c4a6e, #0284c7);
+            border-right: 6px solid #38bdf8;
+        }
+        .department-banner.calligraphy-banner {
+            background: linear-gradient(135deg, #064e3b, #059669);
+            border-right: 6px solid #34d399;
+        }
+        .department-banner.theater-banner {
+            background: linear-gradient(135deg, #4c1d95, #7c3aed);
+            border-right: 6px solid #a78bfa;
+        }
+        .department-banner h2 {
+            margin: 0;
+            font-size: 1.35rem;
+        }
+        .dept-count-pill {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        /* شبكة المراحل داخل كل قسم */
+        .stages-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 20px;
+        }
+        .stage-roster-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .stage-roster-card.has-students {
+            border-color: #93c5fd;
+            box-shadow: 0 4px 16px rgba(2, 132, 199, 0.1);
+        }
+        .stage-card-header {
+            background: #f8fafc;
+            padding: 14px 18px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .stage-roster-card.has-students .stage-card-header {
+            background: #eff6ff;
+            border-bottom-color: #bfdbfe;
+        }
+        .stage-card-title {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #0f172a;
+            font-weight: 800;
+        }
+        .stage-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .stage-count-badge {
+            background: #e2e8f0;
+            color: #475569;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: bold;
+        }
+        .stage-roster-card.has-students .stage-count-badge {
+            background: #0284c7;
+            color: #ffffff;
+        }
+        .btn-mini-edit {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .btn-mini-edit:hover {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #0284c7;
+        }
+
+        /* جدول الأسماء داخل البطاقة */
+        .stage-card-body {
+            padding: 0;
+            flex: 1;
+        }
+        .students-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .students-table th {
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 0.85rem;
+            padding: 10px 14px;
+            text-align: right;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .students-table th.col-seq {
+            width: 52px;
+            text-align: center;
+        }
+        .students-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.96rem;
+            color: #1e293b;
+            font-weight: 600;
+        }
+        .students-table tr:last-child td {
+            border-bottom: none;
+        }
+        .students-table tr:hover td {
+            background: #f8fafc;
+        }
+        .students-table td.col-seq {
+            text-align: center;
+            font-weight: 800;
+            color: #0284c7;
+            background: #f8fafc;
+            border-left: 1px solid #f1f5f9;
+        }
+
+        .empty-stage-box {
+            padding: 32px 20px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.92rem;
+        }
+        .empty-stage-box p {
+            margin: 0 0 12px 0;
+        }
+
+        /* نافذة تعديل/إضافة قائمة مرحلة */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+        .modal-backdrop.open {
+            display: flex;
+        }
+        .modal-box {
+            background: #ffffff;
+            border-radius: 16px;
+            max-width: 580px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        }
+        .modal-box h3 {
+            margin: 0 0 6px 0;
+            font-size: 1.25rem;
+            color: #0f172a;
+        }
+        .modal-subtitle {
+            margin: 0 0 16px 0;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+        .modal-textarea {
+            width: 100%;
+            min-height: 280px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-family: inherit;
+            font-size: 0.96rem;
+            line-height: 1.7;
+            box-sizing: border-box;
+            resize: vertical;
+            outline: none;
+        }
+        .modal-textarea:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+        .modal-actions {
+            margin-top: 16px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        @media print {
+            .nav-actions-bar, .filter-bar, .btn-mini-edit, .empty-stage-box button {
+                display: none !important;
+            }
+            body {
+                background: #ffffff;
+            }
+            .stage-roster-card {
+                break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #cbd5e1;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="mobile.css">
+    <!-- Appwrite Cloud Sync -->
+    <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2"></script>
+    <script src="appwrite-sync.js?v=20261212_1"></script>
+</head>
+<body>
+
+    <header class="page-header">
+        <h1>سجل قوائم أسماء الطالبات حسب الأقسام والمراحل</h1>
+        <p>معهد الفنون الجميلة للبنات - القوائم الرسمية المعتمدة</p>
+    </header>
+
+    <div class="nav-actions-bar">
+        <div class="nav-links">
+            <a href="girls-institute.html" class="btn-nav-link btn-nav-primary">العودة لصفحة معهد البنات</a>
+            <a href="student-records.html?type=girls" class="btn-nav-link btn-nav-secondary">قيود الطالبات (A3)</a>
+            <a href="master-sheet-girls.html" class="btn-nav-link btn-nav-secondary">صفحة الماستر شيت</a>
+            <a href="dashboard.html" class="btn-nav-link btn-nav-secondary">لوحة التحكم</a>
+        </div>
+        <div class="nav-links">
+            <button type="button" class="btn-nav-link btn-nav-success" onclick="exportAllListsToExcel()">تصدير القوائم (Excel)</button>
+            <button type="button" class="btn-nav-link btn-nav-amber" onclick="window.print()">طباعة القوائم</button>
+        </div>
+    </div>
+
+    <main class="container">
+        <!-- إحصائيات عامة -->
+        <div class="stats-grid">
+            <div class="stat-card total-card">
+                <div>
+                    <div class="stat-label">إجمالي الطالبات المسجلات</div>
+                    <div class="stat-value" id="stat-total-students">0</div>
+                </div>
+                <span class="stat-badge">جميع الأقسام</span>
+            </div>
+            <div class="stat-card dept-art">
+                <div>
+                    <div class="stat-label">قسم الفنون التشكيلية</div>
+                    <div class="stat-value" id="stat-dept-art">0</div>
+                </div>
+                <span class="stat-badge">5 مراحل</span>
+            </div>
+            <div class="stat-card dept-calligraphy">
+                <div>
+                    <div class="stat-label">قسم الخط والزخرفة</div>
+                    <div class="stat-value" id="stat-dept-calligraphy">0</div>
+                </div>
+                <span class="stat-badge">5 مراحل</span>
+            </div>
+        </div>
+
+        <!-- شريط التصفية والبحث -->
+        <div class="filter-bar">
+            <div class="dept-tabs" id="dept-tabs">
+                <button type="button" class="dept-tab-btn active" data-dept="all">جميع الأقسام</button>
+                <button type="button" class="dept-tab-btn" data-dept="الفنون التشكيلية">قسم الفنون التشكيلية</button>
+                <button type="button" class="dept-tab-btn" data-dept="الخط والزخرفة">قسم الخط والزخرفة</button>
+            </div>
+
+            <div class="filter-controls">
+                <select id="stage-filter" class="filter-select">
+                    <option value="all">جميع المراحل الدراسية (1 - 5)</option>
+                    <option value="الأولى">المرحلة الأولى</option>
+                    <option value="الثانية">المرحلة الثانية</option>
+                    <option value="الثالثة">المرحلة الثالثة</option>
+                    <option value="الرابعة">المرحلة الرابعة</option>
+                    <option value="الخامسة">المرحلة الخامسة</option>
+                </select>
+
+                <input type="text" id="student-search" class="search-input" placeholder="ابحث عن اسم طالبة...">
+
+                <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.9rem; font-weight:bold; color:#475569; cursor:pointer;">
+                    <input type="checkbox" id="hide-empty-stages">
+                    إخفاء المراحل الفارغة
+                </label>
+            </div>
+        </div>
+
+        <!-- حاوية الأقسام والمراحل -->
+        <div id="rosters-container"></div>
+    </main>
+
+    <!-- نافذة تعديل/إضافة أسماء مرحلة -->
+    <div class="modal-backdrop" id="roster-edit-modal">
+        <div class="modal-box">
+            <h3 id="modal-title">تحديث قائمة الطلبة</h3>
+            <p class="modal-subtitle" id="modal-subtitle">أدخل اسم كل طالب في سطر مستقل بالترتيب المطلوب:</p>
+            <textarea id="modal-names-input" class="modal-textarea" placeholder="مثال:&#10;علي هاشم جواد&#10;ادريس صدام فاهم&#10;كرار ثائر عارف"></textarea>
+            <div class="modal-actions">
+                <button type="button" class="btn-nav-link btn-nav-secondary" onclick="closeRosterModal()">إلغاء</button>
+                <button type="button" class="btn-nav-link btn-nav-primary" onclick="saveRosterModal()">حفظ القائمة وتعميمها</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEPARTMENTS = [
+            { id: "الفنون التشكيلية", title: "قسم الفنون التشكيلية", bannerClass: "art-banner", statId: "stat-dept-art" },
+            { id: "الخط والزخرفة", title: "قسم الخط والزخرفة", bannerClass: "calligraphy-banner", statId: "stat-dept-calligraphy" }
+        ];
+
+        const STAGES = [
+            { id: "الأولى", stage: "الأولى", branch: "", title: "المرحلة الأولى" },
+            { id: "الثانية", stage: "الثانية", branch: "", title: "المرحلة الثانية" },
+            { id: "الثالثة", stage: "الثالثة", branch: "فرع الرسم", title: "المرحلة الثالثة - فرع الرسم", deptOnly: "الفنون التشكيلية" },
+            { id: "الثالثة_كرافيك", stage: "الثالثة", branch: "فرع الكرافيك", title: "المرحلة الثالثة - فرع الكرافيك", deptOnly: "الفنون التشكيلية" },
+            { id: "الثالثة_نحت", stage: "الثالثة", branch: "فرع النحت", title: "المرحلة الثالثة - فرع النحت", deptOnly: "الفنون التشكيلية" },
+            { id: "الثالثة_فخار", stage: "الثالثة", branch: "فرع الفخار", title: "المرحلة الثالثة - فرع الفخار", deptOnly: "الفنون التشكيلية" },
+            { id: "الثالثة_عام", stage: "الثالثة", branch: "", title: "المرحلة الثالثة", deptOnly: "الخط والزخرفة" },
+            { id: "الرابعة_رسم", stage: "الرابعة", branch: "فرع الرسم", title: "المرحلة الرابعة - فرع الرسم", deptOnly: "الفنون التشكيلية" },
+            { id: "الرابعة_فخار", stage: "الرابعة", branch: "فرع الفخار", title: "المرحلة الرابعة - فرع الفخار", deptOnly: "الفنون التشكيلية" },
+            { id: "الرابعة_كرافيك", stage: "الرابعة", branch: "فرع الكرافيك", title: "المرحلة الرابعة - فرع الكرافيك", deptOnly: "الفنون التشكيلية" },
+            { id: "الرابعة_نحت", stage: "الرابعة", branch: "فرع النحت", title: "المرحلة الرابعة - فرع النحت", deptOnly: "الفنون التشكيلية" },
+            { id: "الرابعة", stage: "الرابعة", branch: "", title: "المرحلة الرابعة", deptOnly: "الخط والزخرفة" },
+            { id: "الخامسة_رسم", stage: "الخامسة", branch: "فرع الرسم", title: "المرحلة الخامسة - فرع الرسم", deptOnly: "الفنون التشكيلية" },
+            { id: "الخامسة_فخار", stage: "الخامسة", branch: "فرع الفخار", title: "المرحلة الخامسة - فرع الفخار", deptOnly: "الفنون التشكيلية" },
+            { id: "الخامسة_كرافيك", stage: "الخامسة", branch: "فرع الكرافيك", title: "المرحلة الخامسة - فرع الكرافيك", deptOnly: "الفنون التشكيلية" },
+            { id: "الخامسة_نحت", stage: "الخامسة", branch: "فرع النحت", title: "المرحلة الخامسة - فرع النحت", deptOnly: "الفنون التشكيلية" },
+            { id: "الخامسة", stage: "الخامسة", branch: "", title: "المرحلة الخامسة", deptOnly: "الخط والزخرفة" }
+        ];
+
+        function getStagesForDept(deptId) {
+            return STAGES.filter(s => {
+                if (s.deptOnly && s.deptOnly !== deptId) return false;
+                if (s.excludeDept && s.excludeDept === deptId) return false;
+                return true;
+            });
+        }
+
+        // القوائم المعتمدة المرسلة
+        const DEFAULT_ROSTERS = {
+            "الفنون التشكيلية": {
+                "الأولى": [
+                    "اسراء عمار محمد",
+                    "ايات سعد إبراهيم",
+                    "اية وميض جواد",
+                    "بسملة غازي مجبل",
+                    "بنين علاء طبيب",
+                    "بنين وسام تركي",
+                    "جنة محمد هادي",
+                    "حنين سالم هلال",
+                    "حوراء حسون جبير",
+                    "حوراء رائد جهاد",
+                    "حوراء عبد الحر گعيم",
+                    "حوراء علي كريم",
+                    "الحوراء ياس خضير",
+                    "خديجة الكبرى ريسان صاحب",
+                    "رتاج علي عبد القادر",
+                    "رحاب علي عزيز",
+                    "رحمة صمود حسن",
+                    "رقية إبراهيم محمد",
+                    "رقية علي مهدي",
+                    "رقية مثنى سريح",
+                    "رقية محمد مشكور",
+                    "رهف احمد تركي",
+                    "رهف مثنى سعدون",
+                    "ريماس عدي إبراهيم",
+                    "زهراء احمد صياح",
+                    "زهراء حسن هباس",
+                    "زهراء حيدر عبد الله",
+                    "زهراء عقيل غني",
+                    "زهراء علي كاظم",
+                    "زهراء قاسم حسوني",
+                    "زهراء مطشر مجهول",
+                    "زهراء مناف ناجي",
+                    "زينب حسين حمد",
+                    "زينب سعد غريب",
+                    "زينب علي عبد الحسين",
+                    "زينب ميلاد صباح",
+                    "زينب ياسر حسن",
+                    "سراج حميد مجيد",
+                    "سكينة علي جاسم",
+                    "سما باسم جليل",
+                    "شفاء حميد جبار",
+                    "شمس ثامر جواد",
+                    "طيبة سلام والي",
+                    "علا عمار رعد",
+                    "عليه غانم هلال",
+                    "غدير صالح عبد",
+                    "فاطمة ارشد عبد السلام",
+                    "فاطمة جلال فرحان",
+                    "فاطمة حسن عبد",
+                    "فاطمة حسين علوان",
+                    "فاطمة حسين علي",
+                    "فاطمة حيدر عبد الكريم",
+                    "فاطمة رعد داخل",
+                    "فاطمة رياض حسن",
+                    "فاطمة ستار جبير",
+                    "فاطمة سعد عبادي",
+                    "فاطمة صباح حسن",
+                    "فاطمة صلاح قاسم",
+                    "فاطمة علي جابر",
+                    "فاطمة علي حبيب",
+                    "فاطمة علي قاسم",
+                    "فاطمة علي كريم",
+                    "فاطمة علي ناظم",
+                    "فاطمة محمد عامر",
+                    "فاطمة مرتضى حاكم",
+                    "فاطمة نبيل فاضل",
+                    "قسم احمد تركي",
+                    "كوثر قيس باقر",
+                    "مريم أنور صبيح",
+                    "ملاك رائد حسن",
+                    "ملاك نوري عاجل",
+                    "ملك علي جبار",
+                    "نرجس علي محسن",
+                    "نور الهدى امير عبد العالي",
+                    "نور الهدى فائز شاكر",
+                    "نور فراس جواد",
+                    "نور فليح عبد نور",
+                    "هبة محمد يحيى",
+                    "ورود غالب كاظم",
+                    "وسن خالد عبد العزيز"
+                ],
+                "الثانية": [],
+                "الثالثة": [],
+                "الثالثة_كرافيك": [],
+                "الثالثة_نحت": [],
+                "الثالثة_فخار": [],
+                "الرابعة_رسم": [],
+                "الرابعة_فخار": [],
+                "الرابعة_كرافيك": [],
+                "الرابعة_نحت": [],
+                "الخامسة_رسم": [],
+                "الخامسة_فخار": [],
+                "الخامسة_كرافيك": [],
+                "الخامسة_نحت": []
+            },
+            "الخط والزخرفة": {
+                "الأولى": [],
+                "الثانية": [],
+                "الثالثة_عام": [],
+                "الرابعة": [],
+                "الخامسة": []
+            }
+        };
+
+        const STORAGE_KEY = "girls_official_rosters_by_dept_stage_v1";
+        let currentDeptFilter = "all";
+        let editingDept = null;
+        let editingStage = null;
+
+        function loadRostersData() {
+            let saved = {};
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) saved = JSON.parse(raw);
+            } catch (e) {
+                saved = {};
+            }
+
+            const result = {};
+            DEPARTMENTS.forEach(dept => {
+                result[dept.id] = {};
+                getStagesForDept(dept.id).forEach(stg => {
+                    const defaultList = (DEFAULT_ROSTERS[dept.id] && DEFAULT_ROSTERS[dept.id][stg.id]) || [];
+                    const savedList = saved[dept.id] && Array.isArray(saved[dept.id][stg.id]) ? saved[dept.id][stg.id] : null;
+
+                    if (defaultList.length > 0 && (!savedList || savedList.length === 0)) {
+                        result[dept.id][stg.id] = [...defaultList];
+                    } else if (savedList !== null) {
+                        result[dept.id][stg.id] = savedList;
+                    } else {
+                        result[dept.id][stg.id] = [...defaultList];
+                    }
+                });
+            });
+
+            return result;
+        }
+
+        function saveRostersData(data) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {
+                console.warn("Could not save rosters data:", e);
+            }
+        }
+
+        function syncStageRosterToAdminMarks(inst, deptId, stageId, branchName, namesList) {
+            try {
+                const prefix = `marks_${inst}_${deptId}_`;
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (!key || !key.startsWith(prefix)) continue;
+                    if (!key.includes(`_${stageId}_`)) continue;
+                    if (branchName && branchName !== "عام" && !key.includes(`_${branchName}_`)) continue;
+
+                    let existingRows = [];
+                    try {
+                        existingRows = JSON.parse(localStorage.getItem(key) || "[]") || [];
+                    } catch (e) { existingRows = []; }
+
+                    const updatedRows = namesList.map((name, idx) => {
+                        const cleanName = name.trim();
+                        const prev = existingRows.find(r => r && r.name && r.name.trim() === cleanName);
+                        const defaultId = (deptId === "الفنون التشكيلية" && stageId === "الأولى")
+                            ? `tsh${String(idx + 1).padStart(4, "0")}`
+                            : "";
+                        if (prev) {
+                            return { ...prev, seq: idx + 1, name: cleanName, stuid: prev.stuid || defaultId };
+                        }
+                        return {
+                            seq: idx + 1,
+                            stuid: defaultId,
+                            name: cleanName,
+                            f1: "", h1: "", f2: "", saei: "",
+                            finalExam: "", finalGrade: "", makeUp: "", finalMakeup: ""
+                        };
+                    });
+                    localStorage.setItem(key, JSON.stringify(updatedRows));
+                }
+            } catch (e) {
+                console.warn("Could not sync with admin marks:", e);
+            }
+        }
+
+        function syncStageRosterToMasterSheet(deptId, stageSlotId, namesList) {
+            try {
+                const stgObj = STAGES.find(s => s.id === stageSlotId) || { stage: stageSlotId, branch: "" };
+                const stageId = stgObj.stage;
+                const branchName = stgObj.branch || "عام";
+                const rounds = ["الدور الأول", "الدور الثاني"];
+                rounds.forEach(round => {
+                    const keys = [`master_sheet_girls_${deptId}_${stageId}_${round}`];
+                    if (stgObj.branch) {
+                        keys.push(`master_sheet_girls_${deptId}_${stgObj.branch}_${stageId}_${round}`);
+                    }
+                    keys.forEach(key => {
+                        const existingRaw = localStorage.getItem(key);
+                        let existingRows = [];
+                        if (existingRaw) {
+                            try { existingRows = JSON.parse(existingRaw) || []; } catch (e) { existingRows = []; }
+                        }
+                        const newRows = namesList.map((name, idx) => {
+                            const prev = existingRows.find(r => r && r.name && r.name.trim() === name.trim());
+                            const defaultId = (deptId === "الفنون التشكيلية" && stageSlotId === "الأولى")
+                                ? `tsh${String(idx + 1).padStart(4, "0")}`
+                                : String(idx + 1);
+                            return {
+                                stuid: (deptId === "الفنون التشكيلية" && stageSlotId === "الأولى")
+                                    ? defaultId
+                                    : (prev && prev.stuid ? prev.stuid : defaultId),
+                                name: name,
+                                stage: stageId,
+                                dept: deptId,
+                                branch: prev && prev.branch ? prev.branch : branchName,
+                                rank: prev && prev.rank ? prev.rank : "",
+                                grades: prev && Array.isArray(prev.grades) ? prev.grades : []
+                            };
+                        });
+                        localStorage.setItem(key, JSON.stringify(newRows));
+                    });
+                });
+                syncStageRosterToAdminMarks("girls", deptId, stageId, stgObj.branch || "", namesList);
+            } catch (e) {
+                console.warn("Could not sync with master sheet:", e);
+            }
+        }
+
+        function renderRosters() {
+            const data = loadRostersData();
+            const stageFilter = document.getElementById("stage-filter").value;
+            const searchQuery = document.getElementById("student-search").value.trim();
+            const hideEmpty = document.getElementById("hide-empty-stages").checked;
+            const container = document.getElementById("rosters-container");
+
+            // تحديث الإحصائيات
+            let grandTotal = 0;
+            DEPARTMENTS.forEach(dept => {
+                let deptTotal = 0;
+                getStagesForDept(dept.id).forEach(stg => {
+                    deptTotal += (data[dept.id][stg.id] || []).length;
+                });
+                grandTotal += deptTotal;
+                const el = document.getElementById(dept.statId);
+                if (el) el.textContent = deptTotal;
+            });
+            document.getElementById("stat-total-students").textContent = grandTotal;
+
+            container.innerHTML = "";
+
+            DEPARTMENTS.forEach(dept => {
+                if (currentDeptFilter !== "all" && currentDeptFilter !== dept.id) return;
+
+                let deptTotal = 0;
+                const deptStages = getStagesForDept(dept.id);
+                deptStages.forEach(stg => {
+                    deptTotal += (data[dept.id][stg.id] || []).length;
+                });
+
+                const sectionEl = document.createElement("section");
+                sectionEl.className = "department-section";
+
+                let cardsHtml = "";
+                deptStages.forEach(stg => {
+                    if (stageFilter !== "all" && stageFilter !== stg.stage) return;
+
+                    const rawStudents = data[dept.id][stg.id] || [];
+                    const filteredStudents = rawStudents
+                        .map((name, index) => ({
+                            seq: index + 1,
+                            stuid: (dept.id === "الفنون التشكيلية" && stg.id === "الأولى")
+                                ? `tsh${String(index + 1).padStart(4, "0")}`
+                                : String(index + 1),
+                            name
+                        }))
+                        .filter(item => !searchQuery || item.name.includes(searchQuery) || item.stuid.toLowerCase().includes(searchQuery.toLowerCase()));
+
+                    if (hideEmpty && filteredStudents.length === 0) return;
+                    if (searchQuery && filteredStudents.length === 0) return;
+
+                    const hasStudents = filteredStudents.length > 0;
+                    let bodyHtml = "";
+
+                    if (hasStudents) {
+                        const rowsHtml = filteredStudents.map(item => `
+                            <tr>
+                                <td class="col-seq">${item.seq}</td>
+                                <td style="font-family: monospace; font-weight: 700; color: #0369a1; text-align: center; direction: ltr;">${item.stuid}</td>
+                                <td>${item.name}</td>
+                            </tr>
+                        `).join("");
+
+                        bodyHtml = `
+                            <table class="students-table">
+                                <thead>
+                                    <tr>
+                                        <th class="col-seq">ت</th>
+                                        <th style="width: 110px; text-align: center;">رقم الطالبة</th>
+                                        <th>اسم الطالبة الثلاثي</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${rowsHtml}
+                                </tbody>
+                            </table>
+                        `;
+                    } else {
+                        bodyHtml = `
+                            <div class="empty-stage-box">
+                                <p>لم يتم إدراج أسماء الطالبات لهذه المرحلة بعد</p>
+                                <button type="button" class="btn-mini-edit" onclick="openRosterModal('${dept.id}', '${stg.id}')">
+                                     + إضافة قائمة الأسماء
+                                </button>
+                            </div>
+                        `;
+                    }
+
+                    cardsHtml += `
+                        <div class="stage-roster-card ${hasStudents ? 'has-students' : ''}">
+                            <div class="stage-card-header">
+                                <h3 class="stage-card-title">${stg.title}</h3>
+                                <div class="stage-header-actions">
+                                    <span class="stage-count-badge">${rawStudents.length} طالبة</span>
+                                    <button type="button" class="btn-mini-edit" onclick="openRosterModal('${dept.id}', '${stg.id}')">
+                                        تعديل القائمة
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="stage-card-body">
+                                ${bodyHtml}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                if (!cardsHtml) return;
+
+                sectionEl.innerHTML = `
+                    <div class="department-banner ${dept.bannerClass}">
+                        <h2>${dept.title}</h2>
+                        <span class="dept-count-pill">مجموع طالبات القسم: ${deptTotal} طالبة</span>
+                    </div>
+                    <div class="stages-cards-grid">
+                        ${cardsHtml}
+                    </div>
+                `;
+
+                container.appendChild(sectionEl);
+            });
+        }
+
+        function openRosterModal(deptId, stageId) {
+            editingDept = deptId;
+            editingStage = stageId;
+            const stgObj = STAGES.find(s => s.id === stageId);
+            const stgTitle = stgObj ? stgObj.title : `المرحلة ${stageId}`;
+            const data = loadRostersData();
+            const list = (data[deptId] && data[deptId][stageId]) || [];
+
+            document.getElementById("modal-title").textContent = `قائمة طالبات: قسم ${deptId} - ${stgTitle}`;
+            document.getElementById("modal-names-input").value = list.join("\n");
+            document.getElementById("roster-edit-modal").classList.add("open");
+        }
+
+        function closeRosterModal() {
+            document.getElementById("roster-edit-modal").classList.remove("open");
+            editingDept = null;
+            editingStage = null;
+        }
+
+        function saveRosterModal() {
+            if (!editingDept || !editingStage) return;
+            const rawText = document.getElementById("modal-names-input").value;
+            const names = rawText
+                .split(/\r?\n/)
+                .map(line => line.replace(/^\s*\d+[\s.\-ـ)]*/, "").trim())
+                .filter(Boolean);
+
+            const data = loadRostersData();
+            if (!data[editingDept]) data[editingDept] = {};
+            data[editingDept][editingStage] = names;
+
+            saveRostersData(data);
+            syncStageRosterToMasterSheet(editingDept, editingStage, names);
+            closeRosterModal();
+            renderRosters();
+        }
+
+        function exportAllListsToExcel() {
+            if (typeof XLSX === "undefined") {
+                alert("مكتبة تصدير Excel غير متوفرة حالياً.");
+                return;
+            }
+            const data = loadRostersData();
+            const wb = XLSX.utils.book_new();
+
+            DEPARTMENTS.forEach(dept => {
+                const sheetRows = [["التسلسل", "اسم الطالبة", "القسم", "المرحلة / الفرع"]];
+                getStagesForDept(dept.id).forEach(stg => {
+                    const students = data[dept.id][stg.id] || [];
+                    students.forEach((name, idx) => {
+                        sheetRows.push([idx + 1, name, dept.title, stg.title]);
+                    });
+                });
+                const ws = XLSX.utils.aoa_to_sheet(sheetRows);
+                XLSX.utils.book_append_sheet(wb, ws, dept.id);
+            });
+
+            XLSX.writeFile(wb, "قوائم_طالبات_معهد_الفنون_الجميلة_للبنات.xlsx");
+        }
+
+        // ربط الأحداث
+        document.querySelectorAll("#dept-tabs .dept-tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll("#dept-tabs .dept-tab-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentDeptFilter = btn.getAttribute("data-dept");
+                renderRosters();
+            });
+        });
+
+        document.getElementById("stage-filter").addEventListener("change", renderRosters);
+        document.getElementById("student-search").addEventListener("input", renderRosters);
+        document.getElementById("hide-empty-stages").addEventListener("change", renderRosters);
+
+        // العرض الأولي عند التحميل
+        renderRosters();
+    </script>
+</body>
+</html>
